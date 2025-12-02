@@ -5,12 +5,9 @@ This tool takes a user’s video requirement (audience, platform, tone, length, 
 
 
 ## 🚀 Live Demo
-Once GitHub Pages is enabled, the prototype will be available at:
+the prototype is be available at:
 
-https://<your-username>.github.io/b2w-ai-video-recommender/
-
-You can also run it locally by opening `index.html` in any browser.
-
+ https://nchandana12.github.io/b2w-ai-video-recommender/
 
 
 ## ✨ Features
