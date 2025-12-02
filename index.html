@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>B2W — Video Recommendation (Prototype by Chandana!)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-start:#071028;
+      --bg-end:#081426;
+      --card-bg: rgba(255,255,255,0.03);
+      --accent:#0b63ff;
+      --muted:#9aa4b2;
+      --text:#e6eefc;
+      --glass: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+      background: linear-gradient(180deg,var(--bg-start), var(--bg-end));
+      color:var(--text); display:flex; align-items:center; justify-content:center; padding:28px;
+    }
+    .wrap{ width:100%; max-width:980px; }
+    header{display:flex; gap:16px; align-items:flex-start; margin-bottom:14px;}
+    .logo{ width:64px; height:64px; border-radius:12px; background:linear-gradient(135deg,var(--accent),#6fb1ff); display:flex; align-items:center; justify-content:center; color:#04203a; font-weight:700; box-shadow:0 10px 30px rgba(11,99,255,0.12); }
+    h1{margin:0; font-size:20px;}
+    p.lead{margin:6px 0 0 0; color:var(--muted); font-size:13px; max-width:760px;}
+    .card{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px; padding:18px; border: 1px solid rgba(255,255,255,0.03); box-shadow: 0 8px 40px rgba(2,6,23,0.6);}
+    label{ display:block; font-weight:600; color:#eaf4ff; margin-bottom:8px; }
+    textarea{ width:100%; min-height:110px; padding:12px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background: rgba(255,255,255,0.02); color:var(--text); font-size:14px; resize:vertical; transition: box-shadow .18s ease, transform .12s ease;}
+    textarea:focus{ box-shadow:0 8px 30px rgba(11,99,255,0.06); transform: translateY(-2px); outline: none; border-color: rgba(107,166,255,0.4); }
+    .controls{ display:flex; gap:10px; margin-top:12px; align-items:center; }
+    button{ padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700; transition: transform .12s ease, box-shadow .12s ease; }
+    .btn-primary{ background: linear-gradient(90deg,var(--accent), #6fb1ff); color:#04203a; box-shadow: 0 10px 26px rgba(11,99,255,0.12); }
+    .btn-ghost{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,0.04); }
+    .btn-ghost:hover, .btn-primary:hover{ transform: translateY(-3px); }
+    .btn-clear{ background:transparent; color:var(--muted); border:0; font-weight:600; cursor:pointer; }
+    .hint{ margin-top:10px; color:var(--muted); font-size:13px; }
+    .result-grid{ display:grid; grid-template-columns: 1fr; gap:14px; margin-top:18px; opacity:0; transform: translateY(6px); transition: opacity .26s ease, transform .26s ease; }
+    @media(min-width:880px){ .result-grid{ grid-template-columns: 1fr 1fr; } }
+    .result-grid.visible{ opacity:1; transform: translateY(0); }
+    .result-card{ background: var(--card-bg); border-radius:12px; padding:14px; border:1px solid rgba(255,255,255,0.03); box-shadow: 0 6px 18px rgba(2,6,23,0.6); transition: transform .18s ease, box-shadow .18s ease, opacity .2s ease; opacity:0; transform: translateY(8px) scale(.995); }
+    .result-card.show{ opacity:1; transform: translateY(0) scale(1); }
+    .rtype{ font-weight:700; color:#dbe9ff; font-size:15px; }
+    .conf{ float:right; color:var(--muted); font-weight:700; font-size:13px; }
+    .why{ margin-top:8px; color:#cfe3ff; font-size:13px; }
+    .tips{ margin-top:8px; color:#bcd7ff; font-size:13px; }
+    .formats{ margin-top:10px; font-size:13px; color:var(--muted); }
+    .chip{ display:inline-block; padding:6px 9px; margin:6px 6px 0 0; border-radius:999px; background:rgba(255,255,255,0.02); color:#cfe3ff; border:1px solid rgba(255,255,255,0.03); font-size:12px; }
+    .card-foot{ display:flex; gap:8px; align-items:center; margin-top:12px; }
+    .copybtn{ padding:8px 10px; border-radius:9px; background:rgba(255,255,255,0.03); color:var(--text); border:1px solid rgba(255,255,255,0.02); cursor:pointer; transition: transform .12s ease; }
+    .copybtn:hover{ transform: translateY(-3px) }
+    .spinner{ width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,0.08); border-top-color:var(--accent); animation: spin .8s linear infinite; display:inline-block; margin-right:8px; vertical-align:middle; }
+    @keyframes spin{ to { transform: rotate(360deg);} }
+    .meta{ font-size:12px; color:var(--muted); margin-top:8px; }
+    footer{ margin-top:18px; color:var(--muted); font-size:13px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">B2W</div>
+      <div>
+        <h1>B2W — Video Recommendation Prototype (by Chandana!)</h1>
+        <p class="lead" style="margin-top:6px; color:var(--muted); font-size:13px;">
+          Describe a video need (audience, platform, tone). Prototype returns up to <strong>3 ranked</strong> suggestions with explanations and tips. UI is animated and provides varied results each trial.
+        </p>
+      </div>
+    </header>
+
+    <div class="card">
+      <label for="req">Describe the video requirement</label>
+      <textarea id="req" placeholder="E.g. '60s social intro for a fintech app targeting Gen Z. Tone: quirky, bright.'"></textarea>
+
+      <div class="controls" style="align-items:center;">
+        <button id="go" class="btn-primary" aria-label="Get recommendations"><span id="goText">Get Recommendations</span></button>
+        <button id="sample" class="btn-ghost">Use Sample</button>
+        <button id="clear" class="btn-ghost">Clear</button>
+        <div style="flex:1"></div>
+        <div id="loading" style="display:none; align-items:center;"><span class="spinner" aria-hidden="true"></span><span style="color:var(--muted); font-size:13px;">Thinking...</span></div>
+      </div>
+
+      <div id="results" class="result-grid" aria-live="polite" role="status" aria-atomic="true"></div>
+      <div class="meta">Tip: Press Enter to submit. For AI version, bind input to an LLM prompt and parse JSON.</div>
+    </div>
+
+    <footer>Local prototype — replace keyword logic with LLM for AI-driven recommendations.</footer>
+  </div>
+
+<script>
+/* Mapping (same as before) */
+const mapping = [
+  {keywords: ['startup','launch','explainer','explain','introduce','introducing'], type: 'Explainer Video', why: 'Explainers quickly structure ideas using voiceover, visuals and a CTA.', tips: 'Problem→Solution→CTA. 60–90s.', formats: ['90s explainer','60s social short']},
+  {keywords: ['product demo','demo','how to use','tutorial','walkthrough','feature demo'], type: 'Product Demo', why: 'Shows features & flows to convert users or demo product value.', tips: 'Clear UI captures and step markers.', formats: ['Landing page demo','30s feature clip']},
+  {keywords: ['social','tiktok','instagram','reels','short','viral','gen z','60s','short video'], type: 'Social Short', why: 'Optimized for attention and sharing on social platforms.', tips: 'Hook within 3s; captions & vertical crop.', formats: ['15s vertical','60s reel']},
+  {keywords: ['brand','story','founder','about us','mission'], type: 'Brand Story', why: 'Builds emotional connection with a narrative arc.', tips: 'Open with a human moment and show impact.', formats: ['2–3 min brand piece','60s founder cutdown']},
+  {keywords: ['animated','animation','motion graphics','2d','2d animation','motion'], type: 'Motion Graphics', why: 'Great to explain abstract concepts or data with visuals.', tips: 'Use simple icons and clear voiceover.', formats: ['60–90s motion graphic','infographic animation']},
+  {keywords: ['character','cartoon','mascot','2d character','3d character'], type: 'Character Animation', why: 'Adds charm and relatability for narrative or explainer pieces.', tips: 'Keep dialogue short; limited movement works well.', formats: ['60s character explainer','30s mascot spot']},
+  {keywords: ['corporate','internal','pitch','investor','company profile'], type: 'Corporate Video', why: 'Polished videos for stakeholders or investors.', tips: 'Use interviews, B-roll and branded graphics.', formats: ['3–5 min profile','2 min investor highlight']},
+  {keywords: ['ui','ux','app','screen','product ui','web demo'], type: 'UI/UX Animation', why: 'Demonstrates flows and micro-interactions via screen records.', tips: 'Use crisp screen capture and highlight interactions.', formats: ['30s UI demo','feature walkthrough']},
+  {keywords: ['training','educational','tutorial','course','learning'], type: 'Training / Educational', why: 'Structured lessons with step-by-step content.', tips: 'Divide into modules; include chapter markers.', formats: ['Module video','5–10 min lesson']},
+  {keywords: ['air quality','iot','sensor','real time','dashboard'], type: 'Product Demo', why: 'Showcases dashboard and live-data use cases for IoT products.', tips: 'Include setup steps and live data highlights.', formats: ['Dashboard demo','use-case explainer']}
+];
+
+/* scoring & selection with weighted randomness to vary outputs per trial */
+function scoreMatches(text){
+  const tokens = text.toLowerCase();
+  const scored = mapping.map(m=>{
+    let count = 0;
+    m.keywords.forEach(k => { if(tokens.includes(k)) count++; });
+    return {m, count};
+  });
+  // heuristic boost for marketing words
+  if(tokens.includes('ad') || tokens.includes('promote') || tokens.includes('marketing')){
+    const s = scored.find(s=> s.m.type==='Social Short');
+    if(s) s.count += 1;
+  }
+  return scored;
+}
+
+/* weighted shuffle: choose top candidates then randomize order using small noise */
+function chooseTopWithNoise(text, n=3){
+  let scored = scoreMatches(text);
+  // sort by count desc
+  scored.sort((a,b)=> b.count - a.count);
+  // if all zero, choose a few defaults
+  const allZero = scored.every(s=> s.count===0);
+  if(allZero){
+    const defaults = ['Explainer Video','Motion Graphics','Social Short','Product Demo'];
+    return defaults.slice(0,n).map(name=> ({m: mapping.find(x=>x.type===name), confidence: 0.6}) );
+  }
+  // take top 6 candidates to allow variety
+  const topCandidates = scored.slice(0,6);
+  // compute weights: base on count + small random noise
+  const maxCount = Math.max(...topCandidates.map(t=>t.count), 1);
+  const weighted = topCandidates.map(t=>{
+    // base weight between 1..(1+count/maxCount)
+    const base = 1 + (t.count/maxCount);
+    const noise = Math.random()*0.6; // noise 0..0.6
+    const weight = base + noise;
+    return {m: t.m, weight};
+  });
+  // sample without replacement proportional to weight
+  const picks = [];
+  const pool = weighted.slice();
+  for(let i=0;i<n && pool.length;i++){
+    // compute total
+    const total = pool.reduce((s,p)=> s + p.weight, 0);
+    let r = Math.random() * total;
+    let idx = 0;
+    for(let j=0;j<pool.length;j++){
+      r -= pool[j].weight;
+      if(r <= 0){ idx = j; break; }
+    }
+    const chosen = pool.splice(idx,1)[0];
+    // compute a confidence based on weight (normalize roughly)
+    const conf = Math.min(0.95, 0.55 + (chosen.weight / (1+chosen.weight)));
+    picks.push({m: chosen.m, confidence: Number(conf.toFixed(2))});
+  }
+  return picks;
+}
+
+/* Render with smooth animations and staggered reveal */
+function renderResults(input){
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+  container.classList.remove('visible');
+  // show loading spinner briefly for micro-interaction
+  const loading = document.getElementById('loading');
+  loading.style.display = 'flex';
+  document.getElementById('goText').textContent = 'Thinking...';
+  document.getElementById('go').disabled = true;
+
+  setTimeout(()=> {
+    const picks = chooseTopWithNoise(input, 3);
+    // create cards
+    picks.forEach((p,i)=>{
+      const div = document.createElement('div');
+      div.className = 'result-card';
+      const confPercent = Math.round((p.confidence || 0.6) * 100);
+      div.innerHTML = `
+        <div><span class="rtype">${p.m.type}</span><span class="conf">Confidence: ${confPercent}%</span></div>
+        <div class="why"><strong>Why:</strong> ${p.m.why}</div>
+        <div class="tips"><strong>Tips:</strong> ${p.m.tips}</div>
+        <div class="formats"><strong>Top formats:</strong> ${p.m.formats.join(' • ')}</div>
+        <div class="card-foot">
+          <button class="copybtn" data-idx="${i}">Copy Brief</button>
+          <div style="flex:1"></div>
+          <div style="font-size:12px; color:var(--muted)">${i===0 ? 'Top pick' : 'Alternative'}</div>
+        </div>
+      `;
+      container.appendChild(div);
+      // stagger reveal
+      setTimeout(()=> div.classList.add('show'), 70 * i);
+    });
+
+    // show container visible with animation
+    container.classList.add('visible');
+    loading.style.display = 'none';
+    document.getElementById('goText').textContent = 'Get Recommendations';
+    document.getElementById('go').disabled = false;
+    // smooth scroll to results
+    container.scrollIntoView({behavior:'smooth', block:'start'});
+
+    // attach copy handlers
+    container.querySelectorAll('.copybtn').forEach(btn=>{
+      btn.onclick = ()=> {
+        const idx = Number(btn.getAttribute('data-idx'));
+        const pick = chooseTopWithNoise(document.getElementById('req').value || '',3)[idx];
+        const brief = `${pick.m.type} — ${pick.m.why} Suggested formats: ${pick.m.formats.join(', ')}. Production tip: ${pick.m.tips}`;
+        navigator.clipboard.writeText(brief).then(()=> {
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(()=> btn.textContent = prev, 1200);
+        });
+      };
+    });
+
+  }, 320); // tiny delay for spinner
+}
+
+/* debounce for enter key and clicks */
+let enterDebounce = false;
+document.getElementById('go').addEventListener('click', ()=>{
+  const text = document.getElementById('req').value.trim();
+  if(!text){ alert('Please enter a video requirement.'); return; }
+  renderResults(text);
+});
+document.getElementById('sample').addEventListener('click', ()=>{
+  document.getElementById('req').value = "I run a SaaS startup. Need a 60–90s explainer for the landing page — tone: professional and friendly. Include UI highlights.";
+  renderResults(document.getElementById('req').value);
+});
+document.getElementById('clear').addEventListener('click', ()=>{
+  document.getElementById('req').value = '';
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+  container.classList.remove('visible');
+});
+document.getElementById('req').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    if(enterDebounce) return;
+    enterDebounce = true;
+    setTimeout(()=> enterDebounce = false, 350);
+    document.getElementById('go').click();
+  }
+});
+</script>
+</body>
+</html>
