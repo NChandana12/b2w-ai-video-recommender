@@ -1,11 +1,11 @@
-# B2W Video Recommendation — Prototype
+# 💡 B2W Video Recommendation — Prototype 💡
 
 A lightweight interactive prototype built for the Broadcast2World (b2w.tv) internship challenge.  
 This tool takes a user’s video requirement (audience, platform, tone, length, purpose) and suggests the most suitable video type with quick production insights.
 
 
 ## 🚀 Live Demo
-the prototype is be available at:
+The prototype is be available at:
 
  https://nchandana12.github.io/b2w-ai-video-recommender/
 
@@ -50,9 +50,4 @@ the prototype is be available at:
 1. Download the repository  
 2. Open `index.html` in any modern browser  
 3. No installation or server required  
-
-
-
-## 💡 AI-Enhanced Version (Optional)
-If upgraded with Google AI Studio, use the following system prompt:
 
